@@ -1,0 +1,71 @@
+name: Initialize Laravel Framework
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  initialize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prevent accidental reinstallation
+        run: |
+          if [ -f artisan ] || [ -f composer.json ]; then
+            echo "Laravel or another Composer project already exists."
+            exit 1
+          fi
+
+      - name: Setup PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: mbstring, dom, curl, zip, pdo_sqlite, sqlite3, pdo_mysql, pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Laravel 13
+        run: |
+          composer create-project \
+            --prefer-dist \
+            --no-interaction \
+            --no-scripts \
+            laravel/laravel \
+            "$RUNNER_TEMP/laravel" \
+            "^13.0"
+
+      - name: Copy Laravel framework files
+        run: |
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.env' \
+            --exclude='vendor' \
+            --exclude='node_modules' \
+            --exclude='database.sqlite' \
+            --exclude='README.md' \
+            --exclude='LICENSE' \
+            --exclude='LICENSE.md' \
+            "$RUNNER_TEMP/laravel/" ./
+
+      - name: Verify framework files
+        run: |
+          test -f artisan
+          test -f composer.json
+          test -f composer.lock
+          test -f bootstrap/app.php
+
+      - name: Commit Laravel framework
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .
+          git commit -m "chore: initialize Laravel 13 framework"
+          git push origin main
