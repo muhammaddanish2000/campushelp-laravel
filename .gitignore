@@ -1,0 +1,46 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+/auth.json
+/storage/*.key
+
+# PHP dependencies
+/vendor/
+/.phpunit.cache/
+.phpunit.result.cache
+.phpactor.json
+
+# Node.js dependencies
+/node_modules/
+
+# Compiled frontend assets
+/public/build/
+/public/hot
+/public/storage
+/public/fonts-manifest.dev.json
+
+# Laravel runtime
+/storage/pail/
+*.log
+
+# Local databases
+/database/*.sqlite
+/database/*.sqlite-*
+
+# IDE configurations
+/.idea/
+/.vscode/
+/.cursor/
+/.codex/
+/.nova/
+/.zed/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Development tools
+_ide_helper.php
+Homestead.json
+Homestead.yaml
