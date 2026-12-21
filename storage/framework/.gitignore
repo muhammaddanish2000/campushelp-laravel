@@ -1,0 +1,4 @@
+*.php
+down
+schedule-*
+services.json
