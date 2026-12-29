@@ -112,3 +112,14 @@ Route::middleware('auth')->group(function () {
     )->name('admin.dashboard');
 
 });
+
+Route::middleware(['auth', RoleMiddleware::class.':admin,ict_officer,requester'])
+    ->controller(\App\Http\Controllers\TicketController::class)
+    ->prefix('tickets')->name('tickets.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{ticket}', 'show')->name('show');
+        Route::patch('/{ticket}/assign', 'assign')->name('assign');
+        Route::patch('/{ticket}/status', 'status')->name('status');
+        Route::post('/{ticket}/comments', 'comment')->name('comment');
+    });
