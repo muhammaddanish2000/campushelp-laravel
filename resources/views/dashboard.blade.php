@@ -140,6 +140,7 @@
 <main>
 
     <nav>
+        <a href="{{ route('tickets.index') }}">Tickets</a>
 
         <a href="{{ route('dashboard') }}">
             My Dashboard
