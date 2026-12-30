@@ -39,6 +39,7 @@
         <a href="{{ route('tickets.index') }}">Tickets</a>
         @if(auth()->user()->isAdmin())
             <a href="{{ route('admin.sla') }}">SLA report</a>
+            <a href="{{ route('calendar.index') }}">Calendar</a>
         @endif
         <form method="post" action="{{ route('logout') }}">
             @csrf
