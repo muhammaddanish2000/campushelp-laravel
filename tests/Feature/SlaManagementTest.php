@@ -88,4 +88,81 @@ class SlaManagementTest extends TestCase
             $entry->level
         );
     }
+
+        /*
+    |--------------------------------------------------------------------------
+    | Test Automatic SLA Monitoring and Escalation
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_monitor_records_each_level_once(): void
+    {
+        $this->freezeSecond();
+
+        $ticket = $this->submit();
+
+        $checkpoints = [
+            15 => 0,
+            16 => 0,
+            240 => 0,
+            241 => 1,
+            300 => 2,
+            480 => 3,
+            481 => 3,
+        ];
+
+        foreach ($checkpoints as $minutes => $count) {
+
+            $this->travelTo(
+                $ticket->created_at
+                    ->copy()
+                    ->addMinutes($minutes)
+            );
+
+            $this->artisan('sla:monitor')
+                ->assertSuccessful();
+
+            $this->assertSame(
+                $count,
+                $ticket->escalations()->count()
+            );
+
+            $this->assertSame(
+                $minutes > 15,
+                $ticket->fresh()
+                    ->first_response_breached_at !== null
+            );
+        }
+
+        $this->assertTrue(
+            $ticket->fresh()
+                ->resolution_breached_at
+                ->equalTo($ticket->sla_due_at)
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Test Closed Ticket Exclusion
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_monitor_skips_closed_tickets(): void
+    {
+        $ticket = $this->submit();
+
+        $ticket->status = 'closed';
+
+        $ticket->save();
+
+        $this->travel(10)->hours();
+
+        $this->artisan('sla:monitor')
+            ->assertSuccessful();
+
+        $this->assertDatabaseCount(
+            'ticket_escalations',
+            0
+        );
+    }
 }
