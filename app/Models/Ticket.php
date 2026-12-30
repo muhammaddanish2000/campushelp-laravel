@@ -108,6 +108,9 @@ class Ticket extends Model
     protected function casts(): array
     {
         return [
+            'first_response_due_at' => 'datetime',
+            'first_response_breached_at' => 'datetime',
+            'resolution_breached_at' => 'datetime',
             'sla_due_at' => 'datetime',
             'first_response_at' => 'datetime',
             'resolved_at' => 'datetime',
@@ -143,6 +146,12 @@ class Ticket extends Model
         return $this->hasMany(TicketComment::class);
     }
 
+    public function escalations(): HasMany
+    {
+        return $this->hasMany(TicketEscalation::class)
+            ->orderBy('level');
+    }
+        
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
