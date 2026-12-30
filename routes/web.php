@@ -123,3 +123,7 @@ Route::middleware(['auth', RoleMiddleware::class.':admin,ict_officer,requester']
         Route::patch('/{ticket}/status', 'status')->name('status');
         Route::post('/{ticket}/comments', 'comment')->name('comment');
     });
+
+Route::get('/admin/sla', \App\Http\Controllers\SlaReportController::class)
+    ->middleware(['auth', RoleMiddleware::class.':admin'])
+    ->name('admin.sla');
