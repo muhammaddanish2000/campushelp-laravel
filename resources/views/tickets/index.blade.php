@@ -9,7 +9,7 @@
             <div class="entry">
                 <a href="{{ route('tickets.show', $item) }}">{{ $item->ticket_no }} · {{ $item->subject }}</a>
                 <small>{{ $item->category_label }} · {{ $item->priority_label }} · {{ $item->status_label }}</small>
-                @if ($item->isOverdue()) <strong>Overdue</strong> @endif
+                @include('tickets.sla', ['record' => $item, 'detail' => false, 'canManage' => false])
             </div>
         @empty
             <p>No tickets yet.</p>
