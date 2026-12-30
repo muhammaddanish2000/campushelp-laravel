@@ -163,13 +163,17 @@ return [
     | SLA Calculation Behaviour
     |--------------------------------------------------------------------------
     |
-    | Current training configuration uses continuous elapsed time.
+    | Business priorities use ISO weekdays and local service hours.
     |
     */
 
     'calculation' => [
 
-        'mode' => 'elapsed',
+        'mode' => 'mixed',
+        'business_priorities' => ['medium', 'low'],
+        'weekdays' => [1, 2, 3, 4, 5],
+        'opens' => '08:00',
+        'closes' => '17:00',
 
         'pause_on_pending' => false,
 
