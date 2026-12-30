@@ -30,7 +30,16 @@ class SlaService
             );
         }
 
-        $start = now()->toImmutable();
+        $start = now()->toImmutable()->startOfSecond();
+
+        if (config('sla.calculation.mode') === 'mixed'
+            && in_array($ticket->priority, config('sla.calculation.business_priorities'), true)) {
+            $calendar = app(BusinessCalendar::class);
+            $ticket->first_response_due_at = $calendar->add($start, $response);
+            $ticket->sla_due_at = $calendar->add($start, $resolution);
+
+            return;
+        }
 
         $ticket->first_response_due_at =
             $start->addMinutes($response);
