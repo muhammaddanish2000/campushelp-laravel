@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $zone = config('sla.timezone', 'Asia/Kuala_Lumpur');
     $finished = in_array($record->status, config('sla.statuses.completed'), true);
     $end = $record->resolved_at ?? $record->closed_at;
-    $threshold = config("sla.priorities.{$record->priority}.warning_percentage", 75);
+    $threshold = $record->sla_warning_percent ?? config("sla.priorities.{$record->priority}.warning_percentage", 75);
     $metrics = [];
     if ($detail && config('sla.monitoring.track_first_response')) {
         $metrics[] = ['First response', $record->first_response_due_at, $record->first_response_at, $record->first_response_breached_at];
