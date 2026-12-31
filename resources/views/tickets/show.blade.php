@@ -34,8 +34,7 @@
         <h2>{{ $ticket->status_label }}</h2>
         <p>{{ $ticket->category_label }} · {{ $ticket->priority_label }} priority</p>
         <p>Officer: {{ $ticket->assignee?->name ?? 'Unassigned' }}</p>
-        <p>Due: {{ $ticket->sla_due_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i').' MYT' }}</p>
-        @if ($ticket->isOverdue()) <strong>Overdue</strong> @endif
+        @include('tickets.sla', ['record' => $ticket, 'detail' => true, 'canManage' => $manage])
         @can('assign', $ticket)
             <hr>
             @if ($officers->isEmpty())

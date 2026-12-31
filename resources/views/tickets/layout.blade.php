@@ -37,6 +37,11 @@
         <strong>Campus<span>Help</span></strong>
         <a href="{{ route('dashboard') }}">Dashboard</a>
         <a href="{{ route('tickets.index') }}">Tickets</a>
+        @if(auth()->user()->isAdmin())
+            <a href="{{ route('admin.sla') }}">SLA report</a>
+            <a href="{{ route('calendar.index') }}">Calendar</a>
+            <a href="{{ route('sla.settings') }}">SLA settings</a>
+        @endif
         <form method="post" action="{{ route('logout') }}">
             @csrf
             <button>Sign out</button>

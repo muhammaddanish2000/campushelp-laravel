@@ -45,27 +45,59 @@ class TicketController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'subject' => ['required', 'string', 'max:160'],
-            'description' => ['required', 'string', 'max:5000'],
-            'category' => ['required', Rule::in(Ticket::CATEGORIES)],
-            'priority' => ['required', Rule::in(Ticket::PRIORITIES)],
+            'subject' => [
+                'required',
+                'string',
+                'max:160',
+            ],
+    
+            'description' => [
+                'required',
+                'string',
+                'max:5000',
+            ],
+    
+            'category' => [
+                'required',
+                Rule::in(Ticket::CATEGORIES),
+            ],
+    
+            'priority' => [
+                'required',
+                Rule::in(Ticket::PRIORITIES),
+            ],
         ]);
-
+    
         $ticket = DB::transaction(function () use ($data, $request) {
+    
             $ticket = new Ticket($data);
+    
             $ticket->requester_id = $request->user()->id;
+    
             $ticket->status = Ticket::STATUS_NEW;
-            $hours = ['low' => 96, 'medium' => 48, 'high' => 24, 'critical' => 4];
-            $ticket->sla_due_at = now()->addHours($hours[$ticket->priority]);
+    
+            app(\App\Services\SlaService::class)
+                ->setDeadlines($ticket);
+    
             $ticket->save();
-            $ticket->ticket_no = sprintf('CH-%06d', $ticket->id);
+    
+            $ticket->ticket_no = sprintf(
+                'CH-%06d',
+                $ticket->id
+            );
+    
             $ticket->save();
-            $this->audit($ticket, ActivityLog::TICKET_CREATED);
-
+    
+            $this->audit(
+                $ticket,
+                ActivityLog::TICKET_CREATED
+            );
+    
             return $ticket;
         });
-
-        return to_route('tickets.show', $ticket)->with('success', 'Ticket submitted.');
+    
+        return to_route('tickets.show', $ticket)
+            ->with('success', 'Ticket submitted.');
     }
 
     public function show(Ticket $ticket): View
