@@ -13,7 +13,8 @@ class SlaService
             return;
         }
 
-        $policy = config("sla.priorities.{$ticket->priority}");
+        $policy = app(SlaPolicyStore::class)->current()['targets'][$ticket->priority] ?? [];
+        $ticket->sla_warning_percent = $policy['warning_percentage'] ?? 75;
 
         $response = $policy['first_response_minutes'] ?? null;
 
