@@ -135,3 +135,10 @@ Route::middleware(['auth', RoleMiddleware::class.':admin'])
         Route::post('/', 'store')->name('store');
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
     });
+
+Route::middleware(['auth', RoleMiddleware::class.':admin'])
+    ->controller(\App\Http\Controllers\SlaSettingsController::class)
+    ->group(function () {
+        Route::get('/admin/sla/settings', 'index')->name('sla.settings');
+        Route::put('/admin/sla/settings', 'update')->name('sla.settings.update');
+    });
